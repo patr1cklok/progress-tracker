@@ -1,7 +1,11 @@
-import { useRef, useState, type ChangeEvent } from 'react';
-import { BellRing, Download, Trash2, Upload, Volume2, X } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { BellRing, Download, ShieldCheck, Trash2, Upload, Volume2, X } from 'lucide-react';
 import type { AppSettings, TrackerStoreData } from '../types/tracker';
-import { exportStoreJson, parseImportedJson } from '../utils/storage';
+import {
+  exportStoreJson,
+  parseImportedJson,
+  requestPersistentStorage,
+} from '../utils/storage';
 
 interface BackupModalProps {
   store: TrackerStoreData;
@@ -30,6 +34,11 @@ export function BackupModal({
     text: string;
   } | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [storageStatus, setStorageStatus] = useState<'persisted' | 'standard' | 'unsupported'>('standard');
+
+  useEffect(() => {
+    void requestPersistentStorage().then(setStorageStatus);
+  }, []);
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -137,8 +146,12 @@ export function BackupModal({
 
           {/* JSON Export / Import */}
           <div className="space-y-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50">
-            <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-              本機資料備份（JSON）
+            <h3 className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <span>本機資料備份（JSON）</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                <ShieldCheck className="h-3 w-3" />
+                {storageStatus === 'persisted' ? '已啟用持久儲存' : '本機自動儲存'}
+              </span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               所有資料皆儲存在此瀏覽器本機，建議定期匯出 JSON 檔案作為備份或跨裝置轉移使用。

@@ -40,7 +40,12 @@ import {
   sortTrackerItems,
 } from './utils/scheduleUtils';
 import { playChime } from './utils/sound';
-import { getDefaultStoreData, loadStoreData, saveStoreData } from './utils/storage';
+import {
+  getDefaultStoreData,
+  loadStoreData,
+  requestPersistentStorage,
+  saveStoreData,
+} from './utils/storage';
 
 function createId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -86,6 +91,11 @@ export function App() {
       root.classList.remove('dark');
     }
   }, [store.settings.theme]);
+
+  // Ask browser/iOS PWA for persistent storage on startup
+  useEffect(() => {
+    void requestPersistentStorage();
+  }, []);
 
   // Past 7 days window (oldest -> today) for quick backfill switching
   const backfillDates = useMemo(() => getPastNDays(7, todayKey), [todayKey]);
@@ -232,9 +242,9 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen bg-slate-50 pb-[env(safe-area-inset-bottom)] text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/85">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">

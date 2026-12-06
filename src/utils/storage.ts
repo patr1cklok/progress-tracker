@@ -81,3 +81,21 @@ export function parseImportedJson(jsonText: string): TrackerStoreData {
     },
   };
 }
+
+/**
+ * Requests persistent browser storage so mobile OS (e.g. iOS Safari/PWA)
+ * is less likely to evict localStorage/cache under storage pressure.
+ */
+export async function requestPersistentStorage(): Promise<'persisted' | 'standard' | 'unsupported'> {
+  try {
+    if (typeof navigator === 'undefined' || !navigator.storage?.persist) {
+      return 'unsupported';
+    }
+    const already = await navigator.storage.persisted?.();
+    if (already) return 'persisted';
+    const granted = await navigator.storage.persist();
+    return granted ? 'persisted' : 'standard';
+  } catch {
+    return 'unsupported';
+  }
+}

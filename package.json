@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:pages": "tsc -b && vite build --mode pages",
     "preview": "vite preview",
     "test": "vitest run"
   },
@@ -22,6 +23,7 @@
     "tailwindcss": "^4.1.7",
     "typescript": "~5.8.3",
     "vite": "^6.3.5",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^3.1.3"
   }
 }
